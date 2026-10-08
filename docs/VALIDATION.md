@@ -64,3 +64,9 @@ Local evidence is in ignored `work/tests-relocated.log`, `work/store-archive-fin
 - Saved What to Test for version 1.0.0 (1), covering menu ordering, images, naming settings, collisions, folder permissions, and the Services fallback.
 - Created Internal Testing with automatic distribution disabled, then external Beta Testers, following Apple's requirement to create an internal group first. Both have zero testers.
 - Completed the Test Information wizard with the beta description, business feedback/review emails, and user-provided review contact. Sign-in required and Automatically notify testers are disabled. Submitted build 1 for beta review and verified the external group has one build with status **Waiting for Review**, expiring in 90 days. No testers or invitations have been added; public App Store review remains unsubmitted. Evidence: ignored `dist/release-evidence/testflight-submitted.png`. Review contact personal details are not stored in the repository.
+
+## Internal testing enabled — 2026-10-08
+
+- Assigned version 1.0.0 (1) to Internal Testing and verified **Ready to Test**. Internal testing is available before external beta approval.
+- Added the two existing eligible account users to the internal group. App Store Connect confirms **2 Testers / 1 Build**, with both testers **Invited**. Invitation acceptance and installation have not been verified.
+- Evidence in ignored `dist/release-evidence/testflight-internal-build.png` and `testflight-internal-testers.png`. External beta review submission is retained; public App Store review remains unsubmitted. No account roles changed and no new organization users were created.
