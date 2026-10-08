@@ -1,0 +1,37 @@
+# Validation
+
+Verified 2026-10-08 on an Apple Silicon Mac running macOS 27.2, using Xcode 27.0 and Swift 6.4. These results describe this local personal build.
+
+## Build and automated checks
+
+- Release build succeeded with Intel and Apple Silicon architectures for both the app and embedded Finder extension. `lipo -archs` reported `x86_64 arm64` for each executable.
+- The installed app passed `codesign --verify --deep --strict`.
+- Six XCTest tests passed with zero failures: required menu ordering, extension handling and invalid filenames, refusal to overwrite an existing file, numbered names and missing destinations, URL round trips and malformed requests, and clipboard-text/JSON content.
+- The independent AppKit clipboard harness passed: PNG data preserved byte-for-byte, original 128×96 pixel dimensions, JPEG transparent pixels composited onto white, TIFF conversion, and empty clipboard rejection. It uses a private named pasteboard and does not modify the user's clipboard.
+
+Run `scripts/test.sh` to repeat the automated checks. The script selects SwiftPM's native build system; Xcode 27's default SwiftPM build failed while signing its generated test bundle in the iCloud-backed workspace because of extended Finder metadata. This alternative build system completed the same tests successfully. Swift 6.4 warns that the native build-system option is deprecated.
+
+## User-visible checks
+
+- Launched the native settings window and verified the action order and the filename, automatic-opening, and PNG/JPEG controls.
+- Enabled the extension and verified that macOS registered the installed extension from `/Applications/New Here.app`.
+- Verified a single New Here menu in a local Finder folder. Markdown was first and Image from Clipboard second.
+- Invoked Markdown from the installed Finder context menu, entered a filename, clicked Create, and observed the saved zero-byte `.md` file in the destination folder.
+- Verified an existing `Untitled.md` led to the suggested name `Untitled 2`.
+- Verified Finder suppressed the extension menu in the iCloud-backed Documents test folder.
+- Invoked `Services → New Here…` on a file in that iCloud-backed folder. The picker defaulted to Markdown. Entered a name, created the file, and verified the resulting `.md` file in that folder.
+- Verified file creation from a direct companion-app URL request and selection of the new file in Finder.
+
+## Corrections established by checks
+
+Use a single monitored root for the extension; overlapping startup-volume roots produced duplicate context-menu entries in testing. Finder's menu transport must not depend on `representedObject`; the implementation uses menu tags and stored requests.
+
+A 24-bit RGB AppKit bitmap could not create the graphics context needed for JPEG compositing. The final implementation uses Core Graphics to composite onto an opaque white bitmap, and the controlled image test passes.
+
+Cloud-backed build directories accumulated extended Finder metadata that caused strict code-sign verification failures. The final app was copied without those attributes into Applications and verified there. The app ZIP also excludes extended attributes. Build caches are not part of the source archive.
+
+## Limits
+
+The full image-saving flow has not been exercised with the user's general clipboard; the decoder and encoder were tested on the private pasteboard, while native naming and saving were tested with Markdown. Clipboard text remains unchanged by the tests.
+
+Intel runtime behavior, macOS 13–26, external drives, other cloud providers, folder/package permissions, and the optional opening of a created file in its default application have not been exhaustively exercised. The native interface follows system appearance; dark appearance was not separately captured. The app is ad-hoc signed for local use and is not notarized for public distribution.

@@ -1,0 +1,11 @@
+.build/
+dist/
+.DS_Store
+xcuserdata/
+work/
+*.xcarchive
+*.pkg
+*.p8
+*.p12
+*.mobileprovision
+*.provisionprofile

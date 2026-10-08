@@ -1,0 +1,50 @@
+import AppKit
+import FinderSync
+
+final class FinderSync: FIFinderSync {
+    private var requests: [Int: CreationRequest] = [:]
+    override init() {
+        super.init()
+        // No badges or per-file observation work: the extension remains idle between menu actions.
+        FIFinderSyncController.default().directoryURLs = [URL(fileURLWithPath: "/", isDirectory: true)]
+    }
+
+    override var toolbarItemName: String { "New Here" }
+    override var toolbarItemToolTip: String { "Create a new file in this folder" }
+    override var toolbarItemImage: NSImage { NSImage(systemSymbolName: "doc.badge.plus", accessibilityDescription: "New Here")! }
+
+    override func menu(for menuKind: FIMenuKind) -> NSMenu? {
+        let controller = FIFinderSyncController.default()
+        guard let target = controller.targetedURL() else { return nil }
+        let directory: URL
+        if menuKind == .contextualMenuForContainer || menuKind == .toolbarItemMenu {
+            directory = target
+        } else {
+            let isDirectory = (try? target.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) ?? target.hasDirectoryPath
+            directory = isDirectory ? target : target.deletingLastPathComponent()
+        }
+        let actions = NSMenu(title: "New Here")
+        requests.removeAll()
+        for (index, action) in CreationAction.allCases.enumerated() {
+            if action == .text { actions.addItem(.separator()) }
+            let item = NSMenuItem(title: action.title + "…", action: #selector(createFile(_:)), keyEquivalent: "")
+            item.target = self
+            item.image = NSImage(systemSymbolName: action.symbol, accessibilityDescription: nil)
+            item.tag = index + 1
+            requests[item.tag] = CreationRequest(action: action, directory: directory)
+            actions.addItem(item)
+        }
+        if menuKind == .toolbarItemMenu { return actions }
+        let menu = NSMenu()
+        let parent = NSMenuItem(title: "New Here", action: nil, keyEquivalent: "")
+        parent.image = NSImage(systemSymbolName: "doc.badge.plus", accessibilityDescription: nil)
+        parent.submenu = actions
+        menu.addItem(parent)
+        return menu
+    }
+
+    @objc private func createFile(_ sender: NSMenuItem) {
+        guard let request = requests[sender.tag] else { return }
+        NSWorkspace.shared.open(request.url)
+    }
+}
