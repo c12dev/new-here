@@ -35,3 +35,15 @@ Cloud-backed build directories accumulated extended Finder metadata that caused 
 The full image-saving flow has not been exercised with the user's general clipboard; the decoder and encoder were tested on the private pasteboard, while native naming and saving were tested with Markdown. Clipboard text remains unchanged by the tests.
 
 Intel runtime behavior, macOS 13–26, external drives, other cloud providers, folder/package permissions, and the optional opening of a created file in its default application have not been exhaustively exercised. The native interface follows system appearance; dark appearance was not separately captured. The app is ad-hoc signed for local use and is not notarized for public distribution.
+
+## Relocation and TestFlight preparation — 2026-10-08
+
+- Source, prior app bundles, ZIP snapshots, development logs, and Finder demos moved to `~/vault/work/new-here`; the previous outputs directory is empty. The installed personal app remains in Applications and its strict signature still verifies.
+- Initialized Git on `main`, created the private `T2-Digital-Solutions/new-here` repository, and verified the pushed branch matches the local commit.
+- The Store configuration archived successfully for Intel and Apple Silicon, signed by developer team `8HN43DU2A9`. Strict deep signature verification passed. The host archive has sandbox, user-selected read/write, and app-scoped bookmark entitlements.
+- Six core XCTest cases and the PNG/TIFF/JPEG private-pasteboard checks passed from the relocated checkout. The new folder authorization code compiles in the signed Store archive; picker cancellation, retained bookmark access after relaunch, and TestFlight installation still need runtime verification.
+- The actual upload attempt failed with Apple's message: `App record with bundle identifier "com.t2digital.newhere" not found on App Store Connect.` No build was uploaded or processed.
+- Xcode is signed into the T2 organization; the browser's existing App Store Connect session is a different organization. A separate sign-in tab was opened for T2. Xcode's GUI became unresponsive while attempting to open the archive and was closed; command-line archive builds still succeed.
+- Free App Store pricing has not yet been set because the app record does not exist. The release guide records the requested Free price.
+
+Local evidence is in ignored `work/tests-relocated.log`, `work/store-archive-final.log`, and `work/testflight-upload.log`. No credentials or provisioning profiles are committed.

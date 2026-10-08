@@ -2,6 +2,10 @@
 
 The Apple developer team is **T2 Digital Solutions LLC**, `8HN43DU2A9`. The GitHub organization is **T2-Digital-Solutions**. These are separate services; GitHub stores the source and App Store Connect distributes the Mac app.
 
+## Current verified status — 2026-10-08
+
+The signed universal archive succeeds and local tests pass. Upload was attempted and rejected because the app record for `com.t2digital.newhere` is absent. No TestFlight build is uploaded or processed, and Free pricing is not yet configured. Create the record under T2 before running upload again. The sandbox folder picker and bookmarks still need runtime verification.
+
 ## Build
 
 `NewHereStore` uses the Store configuration with automatic Apple signing, the app sandbox, user-selected folder read/write access, and app-scoped bookmarks. The personal `NewHere` configuration keeps its existing local signing workflow. Both build the same features and an embedded sandboxed Finder extension.
