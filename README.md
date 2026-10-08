@@ -56,6 +56,8 @@ The executable targets macOS 13 and later and contains Intel and Apple Silicon s
 
 ## TestFlight and the free App Store app
 
+The App Store Connect listing is **New Here: Files & Clipboard** ([TestFlight](https://appstoreconnect.apple.com/teams/d03d2a61-15d5-4cd3-aeae-20bca74d0f99/apps/6820515669/testflight)). The local app remains named New Here.
+
 Use the `NewHereStore` scheme for the sandboxed Apple-signed build. The Store version asks you to choose a destination folder once and remembers access for later actions; choosing a parent folder covers its descendants. The personal build remains available through `scripts/build.sh`. See the [release guide](docs/RELEASE.md) for the T2 team, archive/upload commands, TestFlight verification, and the intended Free App Store price.
 
 ## Architecture and verification

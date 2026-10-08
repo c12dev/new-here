@@ -4,7 +4,9 @@ The Apple developer team is **T2 Digital Solutions LLC**, `8HN43DU2A9`. The GitH
 
 ## Current verified status — 2026-10-08
 
-The signed universal archive succeeds and local tests pass. Upload was attempted and rejected because the app record for `com.t2digital.newhere` is absent. No TestFlight build is uploaded or processed, and Free pricing is not yet configured. Create the record under T2 before running upload again. The sandbox folder picker and bookmarks still need runtime verification.
+The macOS app record is created under T2: **New Here: Files & Clipboard**, Apple ID `6820515669`, bundle ID `com.t2digital.newhere`. Apple rejected the shorter store name as already taken; the app's local display name remains New Here. The price schedule is saved at zero in all configured currencies, with United States as the base country. Storefront availability is still unset and the app has not been submitted for public App Review.
+
+The universal signed archive and local tests pass. Apple's validator required `LSUIElement = true` on the Finder extension; that setting is now included by the generator. Version 1.0.0 (1) uploaded and finished processing successfully. App Store Connect shows upload status Complete and macOS TestFlight status Ready to Submit, with a 90-day expiration. No tester group, invitations, external beta review submission, or public App Store review submission has been created. The local Store build saved a Markdown file through the native folder picker, and the filename preference persisted across relaunch. Retained folder access through the Finder URL after relaunch still needs a runtime check.
 
 ## Build
 
@@ -22,7 +24,7 @@ The Store app asks for a folder through Apple's picker when it has no saved gran
 
 ## App Store Connect record
 
-Create a macOS app named **New Here**, with primary language English (U.S.), bundle ID `com.t2digital.newhere`, and SKU `new-here-macos`. The extension ID is `com.t2digital.newhere.finder`. Select the **T2 Digital Solutions LLC** team. The intended App Store price is **Free** with no in-app purchases.
+The macOS record is named **New Here: Files & Clipboard**, with primary language English (U.S.), bundle ID `com.t2digital.newhere`, and SKU `new-here-macos`. The extension ID is `com.t2digital.newhere.finder`. Select the **T2 Digital Solutions LLC** team. The saved App Store price is **Free** with no in-app purchases.
 
 After upload, verify the build finishes processing and appears under macOS TestFlight. A successful local archive or an upload starting is not proof of a processed TestFlight build. Internal testing can then use eligible App Store Connect users; external testing requires Apple's beta review. No invitations or public App Store submission are included in the upload command.
 

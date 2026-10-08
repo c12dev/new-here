@@ -48,3 +48,13 @@ Intel runtime behavior, macOS 13–26, external drives, other cloud providers, f
 - Free App Store pricing has not yet been set because the app record does not exist. The release guide records the requested Free price.
 
 Local evidence is in ignored `work/tests-relocated.log`, `work/store-archive-final.log`, and `work/testflight-upload.log`. No credentials or provisioning profiles are committed.
+
+## Apple upload continuation — 2026-10-08
+
+- Signed-in App Store Connect team verified as T2 Digital Solutions LLC. Registered the explicit bundle ID and created macOS app record `6820515669`. Store name `New Here` was unavailable; accepted name is `New Here: Files & Clipboard`. The requested full access for existing organization users remains in effect; Apple displayed a user-access-save warning but confirmed all users have access, matching the requested selection.
+- Saved zero-price schedule and reopened Current Price details, confirming zero across currencies. Storefront availability is not configured; public review is not submitted.
+- Launched the signed sandboxed archive, selected an isolated test folder through the system picker, and saved `Sandbox First.md`. The Ask for a filename preference persisted across quitting and relaunching the Store app; restored it to its original on state after the check. Saved bookmark access via a Finder URL after relaunch remains unverified.
+- Apple's first validation rejected the Finder extension for missing `LSUIElement`. Added it, rebuilt the universal archive, passed strict deep signature verification, and uploaded again. `work/testflight-upload-final.log` confirms `Upload succeeded` and `EXPORT SUCCEEDED`, with the package processing.
+- Price evidence is retained in ignored `dist/release-evidence/free-pricing.png`. No signing keys or profiles are committed.
+
+- Final App Store Connect check shows Build Uploads **Complete**, version **1.0.0**, **Build 1**, macOS TestFlight **Ready to Submit**, uploaded October 8, 2026 at 7:17 AM CDT and expiring in 90 days. Build ID `31c4ccd7-15a6-40b4-b7ec-13ee00932c9f`. No tester groups or invitations, external beta review, or public App Store submission. Evidence: ignored `dist/release-evidence/testflight-build.png`.
