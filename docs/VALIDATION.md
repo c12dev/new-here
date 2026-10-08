@@ -59,8 +59,8 @@ Local evidence is in ignored `work/tests-relocated.log`, `work/store-archive-fin
 
 - Final App Store Connect check shows Build Uploads **Complete**, version **1.0.0**, **Build 1**, macOS TestFlight **Ready to Submit**, uploaded October 8, 2026 at 7:17 AM CDT and expiring in 90 days. Build ID `31c4ccd7-15a6-40b4-b7ec-13ee00932c9f`. No tester groups or invitations, external beta review, or public App Store submission. Evidence: ignored `dist/release-evidence/testflight-build.png`.
 
-## Beta review preparation — 2026-10-08
+## Beta review submission — 2026-10-08
 
 - Saved What to Test for version 1.0.0 (1), covering menu ordering, images, naming settings, collisions, folder permissions, and the Services fallback.
 - Created Internal Testing with automatic distribution disabled, then external Beta Testers, following Apple's requirement to create an internal group first. Both have zero testers.
-- Selected build 1 for the external group and reached the Test Information wizard. Entered the beta description and business feedback/review emails, and disabled Sign-in required. Required contact first/last name and phone number remain blank; Next is disabled. These wizard fields are prepared but not yet saved or submitted. No invitations or beta review submission have been sent.
+- Completed the Test Information wizard with the beta description, business feedback/review emails, and user-provided review contact. Sign-in required and Automatically notify testers are disabled. Submitted build 1 for beta review and verified the external group has one build with status **Waiting for Review**, expiring in 90 days. No testers or invitations have been added; public App Store review remains unsubmitted. Evidence: ignored `dist/release-evidence/testflight-submitted.png`. Review contact personal details are not stored in the repository.
