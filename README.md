@@ -9,13 +9,17 @@ A native Mac utility for creating files from Finder. Markdown is the first choic
 3. In a local Finder folder, right-click empty space and choose **New Here → Markdown…**. Right-clicking a folder creates inside it; right-clicking a file creates beside it.
 4. Enter a name and click Create. The extension is added automatically. Finder selects the saved file.
 
-The Finder toolbar can also host New Here's button. Use Finder's Customize Toolbar command if the button is not already present.
+The optional Finder toolbar button works independently of the context menu. In Finder, choose **View → Customize Toolbar** and drag **New Here** into the toolbar. Remove it there to turn this option off.
 
 ### iCloud and other cloud folders
 
 Finder suppresses Finder Sync menus in iCloud-managed locations on the tested Mac. In an iCloud folder, right-click a folder or a file and choose **Services → New Here…**. The service presents the file types with Markdown first and Image from Clipboard second. It creates inside a selected folder or beside a selected file. Select exactly one item.
 
-The service needs a selected item; it does not appear when right-clicking empty space. You can also click a file type in New Here's window and choose a destination folder. This direct flow works without the Finder extension.
+For empty iCloud folders, use the **Finder toolbar button** or **Control–Shift–N**. The shortcut opens a file-type chooser with Markdown first and Image from Clipboard second. Keep New Here running; closing its settings window is fine. The app menu also offers **New File…**. Finder’s **Command–Shift–N** remains New Folder.
+
+In **Finder & Shortcuts**, enable **Use current Finder folder** and click **Allow Finder Access…** to let the app read the front Finder window’s location. Finder Automation permission is optional. With the option off, permission unavailable, or no usable Finder window, the app asks you to choose a folder instead. The Store app separately asks for a folder grant before saving when no remembered grant covers it.
+
+The service still needs one selected file or folder; it does not appear on empty space. Direct creation buttons in New Here also let you choose any destination.
 
 The iCloud Services fallback was tested on this Mac. Other cloud providers and external volumes have not been tested. [Apple's developer forum discussion](https://developer.apple.com/forums/thread/756711) covers Finder Sync limitations.
 
@@ -30,6 +34,8 @@ PNG is the default and preserves transparency. JPEG is available in settings and
 - **Ask for a filename:** on by default. Turn it off to create immediately using an automatically numbered filename.
 - **Open files after creating them:** open the file in its default Mac app after revealing it in Finder.
 - **Clipboard image format:** PNG or JPEG.
+- **Enable keyboard shortcut:** on by default, Control–Shift–N. Record a letter or number with Control, Option, or Command; Reset restores the default. Unavailable combinations show a status message. Command–Shift–N is reserved for Finder.
+- **Use current Finder folder:** off by default. Optional Finder Automation access reads the current folder for shortcut and toolbar actions. Folder selection remains the fallback.
 
 The menu also includes Markdown from Clipboard, Plain Text, JSON, CSV, and HTML. JSON starts with `{}`; HTML starts with a minimal page; Markdown, plain text, and CSV start empty. Clipboard Markdown preserves the copied text as UTF-8.
 
@@ -37,7 +43,7 @@ Existing files are never overwritten. Name collisions add ` 2`, ` 3`, and so on.
 
 ## Project location
 
-The working checkout is `~/vault/work/new-here`. Local app bundles and ZIP archives are retained in ignored `dist/`; development logs and Finder demos are retained in ignored `work/`. The installed personal app remains in `/Applications/New Here.app`.
+The working checkout is `~/vault/work/new-here`. Local app bundles and ZIP archives are retained in ignored `dist/`; development logs and Finder demos are retained in ignored `work/`. The installed app is in `/Applications/New Here.app`; archive checks do not replace an installed TestFlight build.
 
 ## Build and test
 
@@ -62,7 +68,7 @@ Use the `NewHereStore` scheme for the sandboxed Apple-signed build. The Store ve
 
 ## Architecture and verification
 
-The Finder extension contributes menus and sends percent-encoded `newhere://create` requests to the companion app. It does not save files or read the clipboard. The app validates requests, processes them serially, gathers optional naming input, and creates files exclusively using Foundation's `withoutOverwriting` option. Finder Services calls the same creation queue.
+The Finder extension contributes menus and sends percent-encoded `newhere://create` requests to the companion app. It does not save files or read the clipboard. The app validates requests, processes them serially, gathers optional naming input, and creates files exclusively using Foundation's `withoutOverwriting` option. Finder Services calls the same creation queue. Toolbar invocations without a target use `newhere://toolbar`; the optional Finder Automation resolver or system picker determines the destination. The registered keyboard shortcut enters that queue after presenting the file-type chooser.
 
 - [Validation](docs/VALIDATION.md): observed checks and their limits.
 - [Architecture decision](docs/ai/decisions/001-finder-integration.md): Finder Sync, app, and Services responsibilities.
@@ -74,6 +80,6 @@ The Finder extension contributes menus and sends percent-encoded `newhere://crea
 2. Save an image and copy its relative Markdown image link in one action.
 3. Show or hide the additional file types while keeping Markdown first.
 4. Local image-to-text recognition using Apple's Vision framework.
-5. Optional keyboard shortcuts for the frequent actions.
+5. Separate keyboard shortcuts for individual file types, in addition to the implemented chooser shortcut.
 
-These are suggestions and are not implemented in version 1.0.
+These are suggestions; the configurable file-type chooser shortcut is implemented.

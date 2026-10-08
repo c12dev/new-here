@@ -48,4 +48,16 @@ final class FileCreationTests: XCTestCase {
         XCTAssertNotNil(try JSONSerialization.jsonObject(with: CreationAction.json.contents()))
         XCTAssertEqual(try CreationAction.markdown.contents().count, 0)
     }
+
+    func testToolbarInvocationWithoutFolderAndExistingCreationRoute() throws {
+        for action in CreationAction.allCases {
+            let invocation = CreationInvocation.toolbar(action)
+            XCTAssertEqual(try CreationInvocation(url: invocation.url), invocation)
+        }
+        let request = CreationRequest(action: .markdown, directory: URL(fileURLWithPath: "/tmp/cloud folder", isDirectory: true))
+        XCTAssertEqual(try CreationInvocation(url: request.url), .create(request))
+        for value in ["https://toolbar?action=markdown", "newhere://toolbar?action=oops", "newhere://toolbar?action=markdown&directory=/tmp", "newhere://toolbar/extra?action=markdown", "newhere://toolbar?action=image#fragment", "newhere://toolbar", "newhere://toolbar?action=markdown&action=image"] {
+            XCTAssertThrowsError(try CreationInvocation(url: URL(string: value)!))
+        }
+    }
 }

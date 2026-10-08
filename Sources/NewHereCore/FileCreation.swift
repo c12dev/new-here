@@ -117,6 +117,35 @@ public struct CreationRequest: Equatable, Sendable {
     }
 }
 
+public enum CreationInvocation: Equatable, Sendable {
+    case create(CreationRequest)
+    case toolbar(CreationAction)
+
+    public var url: URL {
+        switch self {
+        case .create(let request): return request.url
+        case .toolbar(let action):
+            var components = URLComponents()
+            components.scheme = "newhere"
+            components.host = "toolbar"
+            components.queryItems = [URLQueryItem(name: "action", value: action.rawValue)]
+            return components.url!
+        }
+    }
+
+    public init(url: URL) throws {
+        if url.host == "create" { self = .create(try CreationRequest(url: url)); return }
+        guard url.scheme == "newhere", url.host == "toolbar",
+              let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
+              components.user == nil, components.password == nil, components.port == nil,
+              components.path.isEmpty, components.fragment == nil,
+              let items = components.queryItems, items.count == 1,
+              items[0].name == "action", let raw = items[0].value,
+              let action = CreationAction(rawValue: raw) else { throw CreationError.malformedRequest }
+        self = .toolbar(action)
+    }
+}
+
 public enum FileCreator {
     public static func filename(_ name: String, extension ext: String) throws -> String {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)

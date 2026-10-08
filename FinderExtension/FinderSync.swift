@@ -2,7 +2,7 @@ import AppKit
 import FinderSync
 
 final class FinderSync: FIFinderSync {
-    private var requests: [Int: CreationRequest] = [:]
+    private var requests: [Int: CreationInvocation] = [:]
     override init() {
         super.init()
         // No badges or per-file observation work: the extension remains idle between menu actions.
@@ -15,13 +15,18 @@ final class FinderSync: FIFinderSync {
 
     override func menu(for menuKind: FIMenuKind) -> NSMenu? {
         let controller = FIFinderSyncController.default()
-        guard let target = controller.targetedURL() else { return nil }
-        let directory: URL
-        if menuKind == .contextualMenuForContainer || menuKind == .toolbarItemMenu {
-            directory = target
+        let target = controller.targetedURL()
+        guard target != nil || menuKind == .toolbarItemMenu else { return nil }
+        let directory: URL?
+        if let target {
+            if menuKind == .contextualMenuForContainer || menuKind == .toolbarItemMenu {
+                directory = target
+            } else {
+                let isDirectory = (try? target.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) ?? target.hasDirectoryPath
+                directory = isDirectory ? target : target.deletingLastPathComponent()
+            }
         } else {
-            let isDirectory = (try? target.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) ?? target.hasDirectoryPath
-            directory = isDirectory ? target : target.deletingLastPathComponent()
+            directory = nil
         }
         let actions = NSMenu(title: "New Here")
         requests.removeAll()
@@ -31,7 +36,7 @@ final class FinderSync: FIFinderSync {
             item.target = self
             item.image = NSImage(systemSymbolName: action.symbol, accessibilityDescription: nil)
             item.tag = index + 1
-            requests[item.tag] = CreationRequest(action: action, directory: directory)
+            requests[item.tag] = directory.map { .create(CreationRequest(action: action, directory: $0)) } ?? .toolbar(action)
             actions.addItem(item)
         }
         if menuKind == .toolbarItemMenu { return actions }

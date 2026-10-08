@@ -19,7 +19,7 @@ Use the system UI font. The app title is 28 points and semibold; menu-section la
 
 ## Layout
 
-The settings surface is 580 points wide, with 28-point padding and 22-point separation between functional groups. Keep the app identity, extension status, ordered file menu, behavior settings, and filename-collision explanation in that order. Menu rows use a 20-point symbol column and a trailing file suffix. The native hosting view determines the window's fitting height.
+The settings surface is 580 points wide, with 28-point padding and 22-point separation between functional groups. Keep app identity and extension status above two native tabs: Create for the ordered file menu and file behavior, Finder & Shortcuts for toolbar setup, keyboard recording, and optional current-folder access. Menu rows use a 20-point symbol column and a trailing file suffix. The window is 730 points high; the integration tab scrolls to keep the permission controls accessible.
 
 ## Elevation & Depth
 
@@ -40,5 +40,7 @@ Accessibility labels name each file-creation action and the filename field. Icon
 - Keep Markdown first and clipboard image creation second in both native action lists.
 - Use system text and control styles so appearance follows macOS preferences.
 - Keep clipboard reads tied to an explicit creation action.
-- Explain that Finder Services is the route for iCloud-backed folders.
+- Explain toolbar, shortcut, Services, and folder-picker routes for iCloud-backed folders.
+- Show the recorded shortcut and registration status. Support Escape/cancel/reset, keep Command–Shift–N with Finder, and explain that New Here must stay running.
+- Keep Finder Automation optional and distinct from permission to save into a folder.
 - Preserve existing files and explain numbered names.

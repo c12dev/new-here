@@ -8,19 +8,25 @@ The macOS app record is created under T2: **New Here: Files & Clipboard**, Apple
 
 The universal signed archive and local tests pass. Apple's validator required `LSUIElement = true` on the Finder extension; that setting is now included by the generator. Version 1.0.0 (1) uploaded and finished processing successfully. App Store Connect shows upload status Complete. Submitted version 1.0.0 (1) for external TestFlight beta review on October 8, 2026; the Beta Testers group shows Waiting for Review, with a 90-day expiration. Created an Internal Testing group with automatic distribution disabled and an external Beta Testers group while preparing beta review. Internal Testing now has version 1.0.0 (1) Ready to Test and two existing account users with status Invited; Beta Testers still has zero external testers. Build testing instructions, beta description, review contact, and feedback email are saved. Sign-in is not required. Automatic notification for the external group is disabled; external review approval remains pending. Internal invitations were sent on October 8, 2026. Public App Store review has not been submitted. The local Store build saved a Markdown file through the native folder picker, and the filename preference persisted across relaunch. Retained folder access through the Finder URL after relaunch still needs a runtime check.
 
+Version 1.0.0 (2) uploaded successfully, finished Apple processing, and is assigned to Internal Testing with status **Testing**. The group now has two testers and two builds. Installed the update through TestFlight on this Mac and verified the iCloud toolbar creation flow, optional current-Finder-folder resolution, and remembered folder permission after relaunch. Physical shortcut activation remains a runtime validation limit; registration, conflict detection, callback dispatch, and customization are checked. The prior external build 1 beta review was left in place.
+
 ## Build
 
 `NewHereStore` uses the Store configuration with automatic Apple signing, the app sandbox, user-selected folder read/write access, and app-scoped bookmarks. The personal `NewHere` configuration keeps its existing local signing workflow. Both build the same features and an embedded sandboxed Finder extension.
 
 ```sh
 ./scripts/test.sh
-NEWHERE_BUILD_NUMBER=1 ./scripts/testflight.sh archive
+NEWHERE_BUILD_NUMBER=2 ./scripts/testflight.sh archive
 ./scripts/testflight.sh upload
 ```
 
 Each successfully uploaded build needs a new build number. The archive is `dist/NewHere.xcarchive`; logs, archives, provisioning profiles, and signing keys must not be committed. Xcode must have a valid signed-in account for the T2 team with Certificates, Identifiers & Profiles access. Upload uses that Xcode account; no password or API key is stored in this repository.
 
 The Store app asks for a folder through Apple's picker when it has no saved grant covering the destination. A parent folder can cover its descendants. The choice is remembered using a security-scoped bookmark, allowing later right-click actions to create immediately when filename prompting is off. Plain paths arriving through the Finder extension URL do not grant sandbox access by themselves. The personal build does not show this additional sandbox access prompt.
+
+## Optional Finder Automation
+
+Build 2 adds a configurable registered shortcut (Control–Shift–N by default), toolbar fallback requests, and optional current-Finder-folder resolution. Folder selection works with the resolver disabled or permission unavailable. `NSAppleEventsUsageDescription` explains why the app reads Finder’s front folder. The Store host includes `com.apple.security.automation.apple-events` and the narrowly targeted `com.apple.security.temporary-exception.apple-events` for `com.apple.finder`; it sends a read-only query, creates no Finder mutations, and still requires separate user-selected file access. Finder exposes no public scripting access group for this folder query. App Review notes must explain this exception and the optional feature, following [Apple’s sandbox review guidance](https://developer.apple.com/help/app-store-connect/reference/app-uploads/app-sandbox-information/).
 
 ## App Store Connect record
 
