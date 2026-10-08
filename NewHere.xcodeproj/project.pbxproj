@@ -43,6 +43,17 @@
 			<key>sourceTree</key>
 			<string>&lt;group&gt;</string>
 		</dict>
+		<key>7BC012CC4980B9F05CFF4C5B</key>
+		<dict>
+			<key>isa</key>
+			<string>PBXFileReference</string>
+			<key>lastKnownFileType</key>
+			<string>sourcecode.swift</string>
+			<key>path</key>
+			<string>App/FolderAccess.swift</string>
+			<key>sourceTree</key>
+			<string>&lt;group&gt;</string>
+		</dict>
 		<key>C05191787ACF34143EAD3265</key>
 		<dict>
 			<key>isa</key>
@@ -109,10 +120,12 @@
 			<array>
 				<string>B727B57B7835A5DFC5EFC475</string>
 				<string>3EFEB0A930C53E824A220FEE</string>
+				<string>7BC012CC4980B9F05CFF4C5B</string>
 				<string>098286ADCF87A072ABE1BB49</string>
 				<string>C05191787ACF34143EAD3265</string>
 				<string>6AE9C69D26E594F804D62BC8</string>
 				<string>FBDC4F23F93125BBEEAE800C</string>
+				<string>B3DC004A3F4FD5B3A004E0BE</string>
 			</array>
 			<key>sourceTree</key>
 			<string>&lt;group&gt;</string>
@@ -137,6 +150,10 @@
 				<string>-</string>
 				<key>COMBINE_HIDPI_IMAGES</key>
 				<string>YES</string>
+				<key>MARKETING_VERSION</key>
+				<string>1.0.0</string>
+				<key>CURRENT_PROJECT_VERSION</key>
+				<string>1</string>
 				<key>SWIFT_OPTIMIZATION_LEVEL</key>
 				<string>-Onone</string>
 				<key>DEBUG_INFORMATION_FORMAT</key>
@@ -167,6 +184,10 @@
 				<string>-</string>
 				<key>COMBINE_HIDPI_IMAGES</key>
 				<string>YES</string>
+				<key>MARKETING_VERSION</key>
+				<string>1.0.0</string>
+				<key>CURRENT_PROJECT_VERSION</key>
+				<string>1</string>
 				<key>SWIFT_OPTIMIZATION_LEVEL</key>
 				<string>-O</string>
 				<key>DEBUG_INFORMATION_FORMAT</key>
@@ -177,6 +198,42 @@
 			<key>name</key>
 			<string>Release</string>
 		</dict>
+		<key>E8AAF251A57600374ABDE6C2</key>
+		<dict>
+			<key>isa</key>
+			<string>XCBuildConfiguration</string>
+			<key>buildSettings</key>
+			<dict>
+				<key>SWIFT_VERSION</key>
+				<string>5.0</string>
+				<key>MACOSX_DEPLOYMENT_TARGET</key>
+				<string>13.0</string>
+				<key>SDKROOT</key>
+				<string>macosx</string>
+				<key>CLANG_ENABLE_MODULES</key>
+				<string>YES</string>
+				<key>CODE_SIGN_STYLE</key>
+				<string>Automatic</string>
+				<key>CODE_SIGN_IDENTITY</key>
+				<string>Apple Development</string>
+				<key>COMBINE_HIDPI_IMAGES</key>
+				<string>YES</string>
+				<key>MARKETING_VERSION</key>
+				<string>1.0.0</string>
+				<key>CURRENT_PROJECT_VERSION</key>
+				<string>1</string>
+				<key>SWIFT_OPTIMIZATION_LEVEL</key>
+				<string>-O</string>
+				<key>DEBUG_INFORMATION_FORMAT</key>
+				<string>dwarf-with-dsym</string>
+				<key>ENABLE_TESTABILITY</key>
+				<string>NO</string>
+				<key>DEVELOPMENT_TEAM</key>
+				<string>8HN43DU2A9</string>
+			</dict>
+			<key>name</key>
+			<string>Store</string>
+		</dict>
 		<key>4BA304E783CFBB9FA6E56552</key>
 		<dict>
 			<key>isa</key>
@@ -185,6 +242,7 @@
 			<array>
 				<string>AB52CB08E0FDF02BF6C67C33</string>
 				<string>5283471FF90C511CFE244FFF</string>
+				<string>E8AAF251A57600374ABDE6C2</string>
 			</array>
 			<key>defaultConfigurationIsVisible</key>
 			<integer>0</integer>
@@ -249,6 +307,45 @@
 			<key>name</key>
 			<string>Release</string>
 		</dict>
+		<key>3DF423C41397E4FC42CF28A6</key>
+		<dict>
+			<key>isa</key>
+			<string>XCBuildConfiguration</string>
+			<key>buildSettings</key>
+			<dict>
+				<key>PRODUCT_BUNDLE_IDENTIFIER</key>
+				<string>com.t2digital.newhere</string>
+				<key>PRODUCT_NAME</key>
+				<string>New Here</string>
+				<key>PRODUCT_MODULE_NAME</key>
+				<string>NewHere</string>
+				<key>INFOPLIST_FILE</key>
+				<string>App/Info.plist</string>
+				<key>LD_RUNPATH_SEARCH_PATHS</key>
+				<array>
+					<string>$(inherited)</string>
+					<string>@executable_path/../Frameworks</string>
+				</array>
+				<key>ENABLE_HARDENED_RUNTIME</key>
+				<string>YES</string>
+				<key>ASSETCATALOG_COMPILER_APPICON_NAME</key>
+				<string>AppIcon</string>
+				<key>GENERATE_INFOPLIST_FILE</key>
+				<string>NO</string>
+				<key>CODE_SIGN_STYLE</key>
+				<string>Automatic</string>
+				<key>CODE_SIGN_IDENTITY</key>
+				<string>Apple Development</string>
+				<key>DEVELOPMENT_TEAM</key>
+				<string>8HN43DU2A9</string>
+				<key>CODE_SIGN_ENTITLEMENTS</key>
+				<string>App/AppStore.entitlements</string>
+				<key>SWIFT_ACTIVE_COMPILATION_CONDITIONS</key>
+				<string>$(inherited) APP_STORE</string>
+			</dict>
+			<key>name</key>
+			<string>Store</string>
+		</dict>
 		<key>BF6B243F84FA915024E66DCC</key>
 		<dict>
 			<key>isa</key>
@@ -257,6 +354,7 @@
 			<array>
 				<string>EF00B4C26D3BA245CBAB3F00</string>
 				<string>49B4940C5F901788C278DD41</string>
+				<string>3DF423C41397E4FC42CF28A6</string>
 			</array>
 			<key>defaultConfigurationIsVisible</key>
 			<integer>0</integer>
@@ -327,6 +425,44 @@
 			<key>name</key>
 			<string>Release</string>
 		</dict>
+		<key>5D30B9A955DF4B1B1609A62D</key>
+		<dict>
+			<key>isa</key>
+			<string>XCBuildConfiguration</string>
+			<key>buildSettings</key>
+			<dict>
+				<key>PRODUCT_BUNDLE_IDENTIFIER</key>
+				<string>com.t2digital.newhere.finder</string>
+				<key>PRODUCT_NAME</key>
+				<string>NewHereFinder</string>
+				<key>PRODUCT_MODULE_NAME</key>
+				<string>NewHereFinder</string>
+				<key>INFOPLIST_FILE</key>
+				<string>FinderExtension/Info.plist</string>
+				<key>APPLICATION_EXTENSION_API_ONLY</key>
+				<string>YES</string>
+				<key>SKIP_INSTALL</key>
+				<string>YES</string>
+				<key>CODE_SIGN_ENTITLEMENTS</key>
+				<string>FinderExtension/Extension.entitlements</string>
+				<key>GENERATE_INFOPLIST_FILE</key>
+				<string>NO</string>
+				<key>LD_RUNPATH_SEARCH_PATHS</key>
+				<array>
+					<string>$(inherited)</string>
+					<string>@executable_path/../Frameworks</string>
+					<string>@executable_path/../../../../Frameworks</string>
+				</array>
+				<key>CODE_SIGN_STYLE</key>
+				<string>Automatic</string>
+				<key>CODE_SIGN_IDENTITY</key>
+				<string>Apple Development</string>
+				<key>DEVELOPMENT_TEAM</key>
+				<string>8HN43DU2A9</string>
+			</dict>
+			<key>name</key>
+			<string>Store</string>
+		</dict>
 		<key>2ACEFD7CB7D4E651C4D20A20</key>
 		<dict>
 			<key>isa</key>
@@ -335,6 +471,7 @@
 			<array>
 				<string>06AB57F50694145375834AB2</string>
 				<string>28D83BCB7F38AA0298964BD0</string>
+				<string>5D30B9A955DF4B1B1609A62D</string>
 			</array>
 			<key>defaultConfigurationIsVisible</key>
 			<integer>0</integer>
@@ -424,6 +561,7 @@
 			<dict>
 				<key>ATTRIBUTES</key>
 				<array>
+					<string>CodeSignOnCopy</string>
 					<string>RemoveHeadersOnCopy</string>
 				</array>
 			</dict>
@@ -447,6 +585,24 @@
 			<key>runOnlyForDeploymentPostprocessing</key>
 			<integer>0</integer>
 		</dict>
+		<key>B3DC004A3F4FD5B3A004E0BE</key>
+		<dict>
+			<key>isa</key>
+			<string>PBXFileReference</string>
+			<key>lastKnownFileType</key>
+			<string>text.xml</string>
+			<key>path</key>
+			<string>App/PrivacyInfo.xcprivacy</string>
+			<key>sourceTree</key>
+			<string>&lt;group&gt;</string>
+		</dict>
+		<key>A39309C4376B4D66A5739C05</key>
+		<dict>
+			<key>isa</key>
+			<string>PBXBuildFile</string>
+			<key>fileRef</key>
+			<string>B3DC004A3F4FD5B3A004E0BE</string>
+		</dict>
 		<key>6AF61B1962C56FF1D9E94B84</key>
 		<dict>
 			<key>isa</key>
@@ -463,6 +619,7 @@
 			<key>files</key>
 			<array>
 				<string>6AF61B1962C56FF1D9E94B84</string>
+				<string>A39309C4376B4D66A5739C05</string>
 			</array>
 			<key>runOnlyForDeploymentPostprocessing</key>
 			<integer>0</integer>
@@ -481,6 +638,13 @@
 			<key>fileRef</key>
 			<string>3EFEB0A930C53E824A220FEE</string>
 		</dict>
+		<key>26BAA41DB4C560C2F4BCE76E</key>
+		<dict>
+			<key>isa</key>
+			<string>PBXBuildFile</string>
+			<key>fileRef</key>
+			<string>7BC012CC4980B9F05CFF4C5B</string>
+		</dict>
 		<key>52289868C60CDC79B1523708</key>
 		<dict>
 			<key>isa</key>
@@ -498,6 +662,7 @@
 			<array>
 				<string>3B3804B6A0A40385553E337B</string>
 				<string>6732C57934ADBA3D949BB3CF</string>
+				<string>26BAA41DB4C560C2F4BCE76E</string>
 				<string>52289868C60CDC79B1523708</string>
 			</array>
 			<key>runOnlyForDeploymentPostprocessing</key>

@@ -52,7 +52,11 @@ The build creates `dist/New Here.app`, compiles the embedded Finder extension, a
 
 The supplied Xcode project is also usable directly. `scripts/generate-project.py` regenerates it, its shared scheme, and the property lists from the checked-in source list. `Package.swift` contains the standalone file-creation core and its tests. `scripts/make-icon.swift` generates the app icon from Apple's SF Symbol `doc.badge.plus`; pass an iconset directory, then run `iconutil -c icns` to produce Assets/AppIcon.icns.
 
-The executable targets macOS 13 and later and contains Intel and Apple Silicon slices. Runtime checks were performed on this Apple Silicon Mac running macOS 27.2; older macOS releases and Intel runtime behavior remain untested. This is a locally signed personal build. Distribution to other Macs would need the appropriate signing and notarization process.
+The executable targets macOS 13 and later and contains Intel and Apple Silicon slices. Runtime checks were performed on this Apple Silicon Mac running macOS 27.2; older macOS releases and Intel runtime behavior remain untested. The personal configuration is locally signed. The Store configuration uses Apple signing; a TestFlight release additionally requires a processed upload in App Store Connect.
+
+## TestFlight and the free App Store app
+
+Use the `NewHereStore` scheme for the sandboxed Apple-signed build. The Store version asks you to choose a destination folder once and remembers access for later actions; choosing a parent folder covers its descendants. The personal build remains available through `scripts/build.sh`. See the [release guide](docs/RELEASE.md) for the T2 team, archive/upload commands, TestFlight verification, and the intended Free App Store price.
 
 ## Architecture and verification
 

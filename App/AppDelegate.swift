@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 import FinderSync
 import SwiftUI
 import UniformTypeIdentifiers
@@ -8,6 +9,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var window: NSWindow!
     private var requests: [CreationRequest] = []
     private var processing = false
+    private let folderAccess = FolderAccess()
 
     static func main() {
         let app = NSApplication.shared
@@ -82,6 +84,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         panel.allowsMultipleSelection = false
         panel.canCreateDirectories = true
         if panel.runModal() == .OK, let directory = panel.url {
+            folderAccess.remember(directory)
             requests.append(CreationRequest(action: action, directory: directory))
             processNext()
         }
@@ -127,11 +130,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func create(_ request: CreationRequest) {
         NSApp.activate(ignoringOtherApps: true)
         do {
-            try FileCreator.validate(directory: request.directory)
+            guard let access = try folderAccess.authorize(request.directory) else { return }
+            defer { access.stop() }
+            let directory = access.directory
+            try FileCreator.validate(directory: directory)
             let ext = request.action == .image ? UserDefaults.standard.string(forKey: "imageFormat") ?? "png" : request.action.fileExtension
             let image = request.action == .image ? try ClipboardImage.read() : nil
             let data = try image?.data(format: ext) ?? request.action.contents(clipboardText: request.action == .clipboardMarkdown ? NSPasteboard.general.string(forType: .string) : nil)
-            var name = try FileCreator.availableName(request.action.defaultName, extension: ext, in: request.directory)
+            var name = try FileCreator.availableName(request.action.defaultName, extension: ext, in: directory)
             if UserDefaults.standard.bool(forKey: "askForName") {
                 let alert = NSAlert()
                 alert.messageText = "New \(request.action.title)"
@@ -157,7 +163,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 guard alert.runModal() == .alertFirstButtonReturn else { return }
                 name = field.stringValue
             }
-            let url = try FileCreator.create(data: data, name: name, extension: ext, in: request.directory, unique: true)
+            let url = try FileCreator.create(data: data, name: name, extension: ext, in: directory, unique: true)
             NSWorkspace.shared.activateFileViewerSelecting([url])
             if UserDefaults.standard.bool(forKey: "openAfterCreation") { NSWorkspace.shared.open(url) }
         } catch { showError(error) }

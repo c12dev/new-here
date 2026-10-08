@@ -12,10 +12,14 @@ struct ClipboardImage {
             }
         }
         if let urls = pasteboard.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL],
-           urls.count == 1, let image = NSImage(contentsOf: urls[0]),
+           urls.count == 1 {
+            let scoped = urls[0].startAccessingSecurityScopedResource()
+            defer { if scoped { urls[0].stopAccessingSecurityScopedResource() } }
+            if let image = NSImage(contentsOf: urls[0]),
            let tiff = image.tiffRepresentation, let bitmap = NSBitmapImageRep(data: tiff),
            let png = bitmap.representation(using: .png, properties: [:]) {
             return ClipboardImage(png: png, bitmap: bitmap)
+            }
         }
         throw CreationError.missingImage
     }
