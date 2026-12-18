@@ -1,13 +1,28 @@
 import Foundation
 
+public enum CreationCategory: String, CaseIterable, Sendable {
+    case notes, office, developer
+
+    public var title: String {
+        switch self {
+        case .notes: return "Notes & Clipboard"
+        case .office: return "Microsoft Office"
+        case .developer: return "Text & Code"
+        }
+    }
+}
+
 public enum CreationAction: String, CaseIterable, Codable, Sendable {
-    case markdown, image, clipboardMarkdown, text, json, csv, html
+    case markdown, image, clipboardMarkdown, word, excel, powerpoint, text, json, csv, html
 
     public var title: String {
         switch self {
         case .markdown: return "Markdown"
         case .image: return "Image from Clipboard"
         case .clipboardMarkdown: return "Markdown from Clipboard"
+        case .word: return "Word Document"
+        case .excel: return "Excel Workbook"
+        case .powerpoint: return "PowerPoint Presentation"
         case .text: return "Plain Text"
         case .json: return "JSON"
         case .csv: return "CSV"
@@ -19,6 +34,9 @@ public enum CreationAction: String, CaseIterable, Codable, Sendable {
         switch self {
         case .markdown, .clipboardMarkdown: return "doc.text"
         case .image: return "photo"
+        case .word: return "doc.richtext"
+        case .excel: return "tablecells"
+        case .powerpoint: return "rectangle.on.rectangle"
         case .text: return "doc.plaintext"
         case .json: return "curlybraces"
         case .csv: return "tablecells"
@@ -30,6 +48,9 @@ public enum CreationAction: String, CaseIterable, Codable, Sendable {
         switch self {
         case .markdown, .clipboardMarkdown: return "md"
         case .image: return "png"
+        case .word: return "docx"
+        case .excel: return "xlsx"
+        case .powerpoint: return "pptx"
         case .text: return "txt"
         case .json: return "json"
         case .csv: return "csv"
@@ -41,6 +62,9 @@ public enum CreationAction: String, CaseIterable, Codable, Sendable {
         switch self {
         case .image: return "Clipboard Image"
         case .clipboardMarkdown: return "Clipboard Note"
+        case .word: return "Untitled Document"
+        case .excel: return "Untitled Workbook"
+        case .powerpoint: return "Untitled Presentation"
         default: return "Untitled"
         }
     }
@@ -50,6 +74,9 @@ public enum CreationAction: String, CaseIterable, Codable, Sendable {
         case .markdown: return "A blank .md file, ready for your notes."
         case .image: return "Save the copied image as PNG or JPEG."
         case .clipboardMarkdown: return "Save copied text directly to a .md file."
+        case .word: return "A blank document, ready to write."
+        case .excel: return "A fresh workbook with one empty sheet."
+        case .powerpoint: return "A widescreen presentation with one blank slide."
         case .text: return "An empty .txt document."
         case .json: return "A valid JSON object to build on."
         case .csv: return "A blank comma-separated values file."
@@ -57,9 +84,35 @@ public enum CreationAction: String, CaseIterable, Codable, Sendable {
         }
     }
 
+    public var category: CreationCategory {
+        switch self {
+        case .markdown, .image, .clipboardMarkdown: return .notes
+        case .word, .excel, .powerpoint: return .office
+        case .text, .json, .csv, .html: return .developer
+        }
+    }
+
+    public func matches(search query: String) -> Bool {
+        let aliases: String
+        switch self {
+        case .word: aliases = "Microsoft Office writing document"
+        case .excel: aliases = "Microsoft Office spreadsheet cells table"
+        case .powerpoint: aliases = "Microsoft Office slides deck presentation"
+        case .image: aliases = "picture photo screenshot png jpeg jpg"
+        default: aliases = ""
+        }
+        let searchable = "\(title) .\(fileExtension) \(description) \(category.title) \(aliases)"
+        return query.split(whereSeparator: \.isWhitespace).allSatisfy {
+            searchable.localizedCaseInsensitiveContains(String($0))
+        }
+    }
+
     public func contents(clipboardText: String? = nil) throws -> Data {
         switch self {
         case .image: throw CreationError.missingImage
+        case .word: return OfficeDocument.word
+        case .excel: return OfficeDocument.excel
+        case .powerpoint: return OfficeDocument.powerpoint
         case .clipboardMarkdown:
             guard let clipboardText, !clipboardText.isEmpty else { throw CreationError.missingText }
             return Data(clipboardText.utf8)

@@ -6,9 +6,13 @@ struct ClipboardImage {
 
     static func read(from pasteboard: NSPasteboard = .general) throws -> ClipboardImage {
         for type in [NSPasteboard.PasteboardType.png, .tiff, NSPasteboard.PasteboardType("public.jpeg")] {
-            if let data = pasteboard.data(forType: type), let bitmap = NSBitmapImageRep(data: data),
-               let png = bitmap.representation(using: .png, properties: [:]) {
-                return ClipboardImage(png: type == .png ? data : png, bitmap: bitmap)
+            if let data = pasteboard.data(forType: type), let bitmap = NSBitmapImageRep(data: data) {
+                // A copied PNG is already the output format. Keep its exact bytes
+                // without spending time and memory encoding a discarded copy.
+                if type == .png { return ClipboardImage(png: data, bitmap: bitmap) }
+                if let png = bitmap.representation(using: .png, properties: [:]) {
+                    return ClipboardImage(png: png, bitmap: bitmap)
+                }
             }
         }
         if let urls = pasteboard.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL],

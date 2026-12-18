@@ -13,9 +13,9 @@ def add(label, isa, **fields):
 
 def ref(path, kind):
     return add('file:'+path, 'PBXFileReference', lastKnownFileType=kind, path=path, sourceTree='<group>')
-core = ref('Sources/NewHereCore/FileCreation.swift', 'sourcecode.swift')
-app_sources = [ref('App/AppDelegate.swift','sourcecode.swift'), ref('App/ClipboardImage.swift','sourcecode.swift'), ref('App/FolderAccess.swift','sourcecode.swift'), ref('App/GlobalShortcut.swift','sourcecode.swift'), ref('App/FinderFolder.swift','sourcecode.swift'), core]
-ext_sources = [ref('FinderExtension/FinderSync.swift', 'sourcecode.swift'), core]
+core = [ref(str(path.relative_to(root)), 'sourcecode.swift') for path in sorted((root/'Sources/NewHereCore').glob('*.swift'))]
+app_sources = [ref(str(path.relative_to(root)), 'sourcecode.swift') for path in sorted((root/'App').glob('*.swift'))] + core
+ext_sources = [ref('FinderExtension/FinderSync.swift', 'sourcecode.swift')] + core
 app_product = add('product:app', 'PBXFileReference', explicitFileType='wrapper.application', path='New Here.app', sourceTree='BUILT_PRODUCTS_DIR')
 ext_product = add('product:extension', 'PBXFileReference', explicitFileType='wrapper.app-extension', path='NewHereFinder.appex', sourceTree='BUILT_PRODUCTS_DIR')
 products = add('products', 'PBXGroup', children=[app_product, ext_product], name='Products', sourceTree='<group>')

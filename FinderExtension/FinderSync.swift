@@ -22,7 +22,8 @@ final class FinderSync: FIFinderSync {
             if menuKind == .contextualMenuForContainer || menuKind == .toolbarItemMenu {
                 directory = target
             } else {
-                let isDirectory = (try? target.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) ?? target.hasDirectoryPath
+                let values = try? target.resourceValues(forKeys: [.isDirectoryKey, .isPackageKey])
+                let isDirectory = (values?.isDirectory ?? target.hasDirectoryPath) && values?.isPackage != true
                 directory = isDirectory ? target : target.deletingLastPathComponent()
             }
         } else {
@@ -31,7 +32,7 @@ final class FinderSync: FIFinderSync {
         let actions = NSMenu(title: "New Here")
         requests.removeAll()
         for (index, action) in CreationAction.allCases.enumerated() {
-            if action == .text { actions.addItem(.separator()) }
+            if action == .word || action == .text { actions.addItem(.separator()) }
             let item = NSMenuItem(title: action.title + "…", action: #selector(createFile(_:)), keyEquivalent: "")
             item.target = self
             item.image = NSImage(systemSymbolName: action.symbol, accessibilityDescription: nil)

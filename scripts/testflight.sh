@@ -3,7 +3,7 @@ set -euo pipefail
 project_dir="$(cd "$(dirname "$0")/.." && pwd)"
 archive_path="$project_dir/dist/NewHere.xcarchive"
 mkdir -p "$project_dir/dist"
-python3 "$project_dir/scripts/generate-project.py"
+uv run --no-project "$project_dir/scripts/generate-project.py"
 case "${1:-archive}" in
     archive)
         xcodebuild -project "$project_dir/NewHere.xcodeproj" -scheme NewHereStore \

@@ -1,5 +1,55 @@
 # Validation
 
+## TestFlight deployment — 2026-11-04
+
+- Following deployment authorization, reran `scripts/test.sh` on the final sources with Xcode 27.1: all 13 core tests and both native clipboard/shortcut harnesses passed. Independent project-membership review confirmed all nine app Swift sources and all three Finder extension Swift sources are included.
+- Created a signed universal Store archive for version **1.0.0 (3)**. App and extension build numbers both equal 3; each contains Intel and Apple Silicon slices. Strict deep signature verification passed, the signing team is `8HN43DU2A9`, and the sandbox, bookmark, user-selected file access, and optional Finder Automation entitlements are present.
+- The first upload failed before delivery with **No Accounts with App Store Connect Access**. After the user restored access, the same archive uploaded successfully; Xcode reports `Upload succeeded` and `EXPORT SUCCEEDED`. The signed-in T2 App Store Connect build list subsequently showed version 1.0.0 (3) ready for assignment after processing.
+- Saved the prepared What to Test notes and assigned build `d55588c3-223b-4943-8d09-1c913bfba22d` to the existing Internal Testing group. The group Builds view confirms **Testing**, expiring in 90 days, with **2 Testers / 3 Builds**. Saved evidence in ignored `dist/release-evidence/testflight-build3-details.jpg` and `testflight-build3-internal.jpg`. No new testers were invited and no external beta/public App Store review was submitted. Build 3 installation and Office-editor runtime acceptance remain unverified.
+- Retained the signed archive, preflight/archive/upload logs, source snapshot with checksum, and prepared beta notes. See [release status](RELEASE.md#office-update-testflight-deployment--2026-11-04). A read-only comparison of all 41 source-snapshot files found only RELEASE and VALIDATION documentation differences; all build inputs match. The installed app and Git HEAD remain unchanged; source changes are still uncommitted.
+- Xcode registered its signed archive-intermediate Finder extension during archiving; the retained archive was also registered during release preparation. Removed only these development registrations and verified that the sole enabled registration again points to `/Applications/New Here.app`, still build 2.
+
+## Office creation and workflow review — 2026-11-04
+
+Evidence describes local, uncommitted changes based on `b4ee2a9b2c125ea14a7a3cd5346cd73640b0f996` in `~/vault/new-here`, tested on Apple Silicon with macOS 27.0.1 and Xcode 27.1. It does not describe a new TestFlight release. Earlier dated sections remain historical evidence.
+
+### Automated and build checks
+
+- All 13 core XCTest cases passed. Six Office cases independently verify ZIP integrity/CRC with system `unzip`, parse XML, resolve internal relationships and referenced IDs, inspect content-type declarations, check blank starter content, and exercise URL routes and no-overwrite collision handling. These are structural checks, not full OOXML schema validation.
+- DOCX is recognized as Office Open XML by the system `textutil` reader. Samples are retained in ignored `.build/office-samples/`.
+- Private-pasteboard tests passed for exact PNG bytes and pixel dimensions, transparent-to-white JPEG compositing, TIFF/JPEG input, one copied local image file, rejection of multiple copied files, and empty clipboard errors. The user's general clipboard was not used.
+- The native shortcut harness passed registration, event callback dispatch, conflict detection, release/re-registration, and recorder cancellation on stop, disable, and application focus loss. It acquires an uncommon temporary combination instead of competing with the installed app's shortcut.
+- Universal Release app and Finder extension builds passed for `arm64` and `x86_64`; strict deep ad-hoc signature verification passed. The Store configuration also compiled for both architectures with signing disabled. This is a compile check, not signed sandbox runtime acceptance or an upload.
+- The local deliverables are `dist/New Here.app` and `dist/New Here Office Preview.zip`; the ZIP passed `unzip -tq` integrity checking.
+- The project generator includes the new Office core, naming prompt, and settings view in the appropriate targets. `git diff --check` passed.
+
+Commands used with `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer`:
+
+```sh
+./scripts/test.sh
+./scripts/build.sh ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO
+xcodebuild -project NewHere.xcodeproj -scheme NewHereStore -configuration Store \
+  -derivedDataPath .build/xcode CODE_SIGNING_ALLOWED=NO \
+  ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO build
+```
+
+The Mac's active `xcode-select` location is Command Line Tools; validation used a per-command Xcode path. The agent's nested sandbox prevented SwiftPM manifest and SwiftUI compiler-plugin execution, so builds/native harnesses ran with execution approval outside that nested sandbox. Module caches stayed in the project; the global developer selection was not changed. SwiftPM still warns that `--build-system native` is deprecated.
+
+### Native interface checks
+
+- Rendered the actual SwiftUI view in an isolated, offscreen AppKit harness at 780×780 and 680×640, plus a taller full-content view. Inspected light/dark appearance, Create, Finder & Shortcuts, Settings, and empty search. All Office actions are visible at the initial default size; smaller views scroll without horizontal clipping. These are native rendering checks with fixture state and a stub delegate, not full app interaction tests.
+- An in-process AppKit harness exercised the actual naming prompt: valid names enable Create; collisions preview a numbered filename; `../escape` disables Create with inline feedback; correcting the input re-enables Create; an existing uppercase extension is not appended twice. Existing test-file bytes remained unchanged. Normal, collision, and invalid-state dialog renders were inspected. No foreground windows or user preference changes were needed for these checks.
+- Preview images are retained in ignored `work/ui-review/`. Test/build logs are retained in ignored `work/office-review/`.
+- Source review covered the app, core, clipboard decoding, folder grants, Finder resolution, shortcut handling, and extension. It identified and corrected package targeting, shortcut-recording cancellation, redundant PNG encoding, overlapping Services prompts, and asynchronous open-error dialogs. Opening now joins the serialized queue and keeps any authorized folder scope until the asynchronous operation completes.
+
+### Remaining acceptance and release boundaries
+
+Opening the generated documents in Microsoft Word, Excel, and PowerPoint remains unverified. The native UI tool's initial Word app-selection call returned no UI state and was stopped after 535 seconds. No sample-opening or input action was issued, so there is no editor compatibility or repair-prompt evidence from this attempt.
+
+Live Finder/Services package targeting, keyboard navigation and VoiceOver through the complete app, Store bookmark renewal/relaunch and latest-file opening, and file-open error recovery still need end-to-end acceptance in an installed build. Intel runtime, macOS 13–26, other Office versions, external volumes, and other cloud providers remain unverified.
+
+The installed `/Applications/New Here.app` was not replaced. Finder registration was checked and still points only to its enabled installed extension. No commit, push, signing-profile change, TestFlight upload, or public release was performed.
+
 Verified 2026-10-08 on an Apple Silicon Mac running macOS 27.2, using Xcode 27.0 and Swift 6.4. These results describe this local personal build.
 
 ## Build and automated checks

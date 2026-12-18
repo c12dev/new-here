@@ -4,7 +4,7 @@ project_dir="$(cd "$(dirname "$0")/.." && pwd)"
 deliverables_dir="${NEWHERE_OUTPUT_DIR:-$project_dir/dist}"
 scratch_dir="${NEWHERE_BUILD_DIR:-$project_dir/.build/xcode}"
 mkdir -p "$deliverables_dir" "$scratch_dir"
-python3 "$project_dir/scripts/generate-project.py"
+uv run --no-project "$project_dir/scripts/generate-project.py"
 xcodebuild -project "$project_dir/NewHere.xcodeproj" -scheme NewHere -configuration Release -derivedDataPath "$scratch_dir" CODE_SIGNING_ALLOWED=NO "$@" build
 app="$deliverables_dir/New Here.app"
 if [[ -e "$app" ]]; then
