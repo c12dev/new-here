@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.json",
+  "include": [
+    "src/lib/actions.ts",
+    "src/lib/clipboard-image-core.ts",
+    "src/lib/file-creator.ts",
+    "src/lib/office.ts",
+    "src/lib/templates.ts",
+    "test/**/*.ts"
+  ],
+  "compilerOptions": {
+    "outDir": ".test-build",
+    "rootDir": "."
+  }
+}

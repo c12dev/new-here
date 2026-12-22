@@ -9,3 +9,7 @@ work/
 *.p12
 *.mobileprovision
 *.provisionprofile
+raycast/node_modules/
+raycast/dist/
+raycast/.test-build/
+raycast/raycast-env.d.ts

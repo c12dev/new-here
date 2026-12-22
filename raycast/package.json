@@ -1,0 +1,175 @@
+{
+  "$schema": "https://www.raycast.com/schemas/extension.json",
+  "name": "new-here",
+  "title": "New Here",
+  "description": "Create Markdown notes, clipboard images, Word/Excel/PowerPoint files, text/code files, and custom templates directly in the active Finder folder.",
+  "icon": "command-icon.png",
+  "author": "t2-digital-solutions",
+  "categories": [
+    "Productivity",
+    "System"
+  ],
+  "license": "MIT",
+  "platforms": [
+    "macOS"
+  ],
+  "preferences": [
+    {
+      "name": "askForName",
+      "type": "checkbox",
+      "required": false,
+      "default": true,
+      "title": "Ask for Filename",
+      "label": "Ask for a filename before creating in New File Here",
+      "description": "When unchecked, files are created immediately with a numbered default name."
+    },
+    {
+      "name": "imageFormat",
+      "type": "dropdown",
+      "required": false,
+      "default": "png",
+      "title": "Clipboard Image Format",
+      "description": "PNG preserves transparency without recompressing copied PNG bytes; JPEG composites transparency onto white.",
+      "data": [
+        {
+          "title": "PNG (preserves transparency)",
+          "value": "png"
+        },
+        {
+          "title": "JPEG (white background)",
+          "value": "jpg"
+        }
+      ]
+    },
+    {
+      "name": "afterCreate",
+      "type": "dropdown",
+      "required": false,
+      "default": "reveal",
+      "title": "After Creating a File",
+      "description": "Default action after saving a new file.",
+      "data": [
+        {
+          "title": "Reveal in Finder",
+          "value": "reveal"
+        },
+        {
+          "title": "Open in Default App",
+          "value": "open"
+        },
+        {
+          "title": "Open in Preferred Editor",
+          "value": "editor"
+        },
+        {
+          "title": "Reveal & Copy Path",
+          "value": "copy-path"
+        }
+      ]
+    },
+    {
+      "name": "preferredEditor",
+      "type": "appPicker",
+      "required": false,
+      "title": "Preferred Editor",
+      "description": "Optional app used when opening files in your preferred editor (e.g. VS Code, Cursor, Obsidian)."
+    },
+    {
+      "name": "fallbackFolder",
+      "type": "directory",
+      "required": false,
+      "title": "Fallback Folder",
+      "description": "Destination used when no Finder window or selection is active. Defaults to Desktop if empty."
+    },
+    {
+      "name": "templatesFolder",
+      "type": "directory",
+      "required": false,
+      "title": "Custom Templates Folder",
+      "description": "Optional folder of starter files shown under Custom Templates. Text templates expand {{date}}, {{time}}, {{datetime}}, {{filename}}, and {{clipboard}}."
+    },
+    {
+      "name": "copyMarkdownLinkOnImageSave",
+      "type": "checkbox",
+      "required": false,
+      "default": false,
+      "title": "Copy Markdown Image Link",
+      "label": "Copy ![name](./name.ext) to clipboard after saving a clipboard image",
+      "description": "Applies by default when saving clipboard images; also available anytime as a secondary action."
+    }
+  ],
+  "commands": [
+    {
+      "name": "new-file",
+      "title": "New File Here",
+      "subtitle": "New Here",
+      "description": "Create Markdown, clipboard images, Office documents, code files, or custom templates in the active Finder folder.",
+      "mode": "view"
+    },
+    {
+      "name": "new-markdown",
+      "title": "New Markdown Here",
+      "subtitle": "New Here",
+      "description": "Create a new Markdown (.md) file immediately in the active Finder folder.",
+      "mode": "no-view",
+      "arguments": [
+        {
+          "name": "filename",
+          "type": "text",
+          "placeholder": "Filename (optional, e.g. notes or sub/notes)",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "save-clipboard-image",
+      "title": "Save Clipboard Image Here",
+      "subtitle": "New Here",
+      "description": "Save the image currently on your clipboard as PNG or JPEG in the active Finder folder.",
+      "mode": "no-view",
+      "arguments": [
+        {
+          "name": "filename",
+          "type": "text",
+          "placeholder": "Filename (optional)",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "save-clipboard-markdown",
+      "title": "Save Clipboard as Markdown",
+      "subtitle": "New Here",
+      "description": "Save copied text directly to a new UTF-8 Markdown (.md) file in the active Finder folder.",
+      "mode": "no-view",
+      "arguments": [
+        {
+          "name": "filename",
+          "type": "text",
+          "placeholder": "Filename (optional)",
+          "required": false
+        }
+      ]
+    }
+  ],
+  "dependencies": {
+    "@raycast/api": "^2.18.1",
+    "@raycast/utils": "^2.3.3"
+  },
+  "devDependencies": {
+    "@raycast/eslint-config": "^2.2.0",
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.0.0",
+    "eslint": "^9.18.0",
+    "prettier": "^3.4.2",
+    "typescript": "^5.7.3"
+  },
+  "scripts": {
+    "build": "ray build -e dist",
+    "dev": "ray develop",
+    "fix-lint": "ray lint --fix",
+    "lint": "ray lint",
+    "test": "rm -rf .test-build && tsc -p tsconfig.test.json && node --test .test-build/test/*.test.js",
+    "typecheck": "tsc --noEmit"
+  }
+}
