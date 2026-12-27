@@ -1,5 +1,4 @@
 import { execFile } from "node:child_process";
-import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { promisify } from "node:util";
@@ -29,78 +28,18 @@ export interface ClipboardImageSaveResult {
   byteCount: number;
 }
 
-let compilePromise: Promise<string> | null = null;
-let compiledKey: string | null = null;
-
-/**
- * Compiles assets/clipboard-image.swift once into cacheDir keyed by a hash of the Swift source.
- * Subsequent invocations execute the native binary directly (~15ms).
- */
-export async function ensureClipboardHelperBinary(
-  swiftSourcePath: string,
-  cacheDir: string,
-): Promise<string> {
-  const source = fs.readFileSync(swiftSourcePath, "utf8");
-  const hash = crypto
-    .createHash("sha256")
-    .update(source)
-    .digest("hex")
-    .slice(0, 16);
-  const binaryPath = path.join(cacheDir, `clipboard-image-${hash}`);
-
-  if (fs.existsSync(binaryPath)) {
-    return binaryPath;
-  }
-
-  if (compilePromise && compiledKey === binaryPath) {
-    return compilePromise;
-  }
-
-  compiledKey = binaryPath;
-  compilePromise = (async () => {
-    fs.mkdirSync(cacheDir, { recursive: true });
-    const tempOutput = `${binaryPath}.${process.pid}.tmp`;
-    try {
-      await execFileAsync(
-        "/usr/bin/swiftc",
-        ["-O", swiftSourcePath, "-o", tempOutput],
-        {
-          timeout: 30_000,
-        },
-      );
-      fs.chmodSync(tempOutput, 0o755);
-      try {
-        fs.renameSync(tempOutput, binaryPath);
-      } catch {
-        // Another invocation may have already placed the binary.
-        if (fs.existsSync(tempOutput)) fs.unlinkSync(tempOutput);
-      }
-      return binaryPath;
-    } catch (error) {
-      if (fs.existsSync(tempOutput)) fs.unlinkSync(tempOutput);
-      throw error;
-    } finally {
-      compilePromise = null;
-      compiledKey = null;
-    }
-  })();
-
-  return compilePromise;
-}
-
 async function runHelper(
-  swiftSourcePath: string,
-  cacheDir: string,
+  scriptPath: string,
   args: string[],
 ): Promise<{ stdout: string; exitCode: number }> {
-  const binaryPath = await ensureClipboardHelperBinary(
-    swiftSourcePath,
-    cacheDir,
-  );
   try {
-    const { stdout } = await execFileAsync(binaryPath, args, {
-      timeout: 10_000,
-    });
+    const { stdout } = await execFileAsync(
+      "/usr/bin/osascript",
+      ["-l", "JavaScript", scriptPath, ...args],
+      {
+        timeout: 10_000,
+      },
+    );
     return { stdout: stdout.trim(), exitCode: 0 };
   } catch (error) {
     const execError = error as NodeJS.ErrnoException & {
@@ -121,8 +60,7 @@ async function runHelper(
 }
 
 export async function inspectClipboardImageWithHelper(params: {
-  swiftSourcePath: string;
-  cacheDir: string;
+  scriptPath: string;
   previewPath?: string;
   pasteboardName?: string;
 }): Promise<ClipboardImageInspection> {
@@ -135,11 +73,7 @@ export async function inspectClipboardImageWithHelper(params: {
     args.push(params.previewPath);
   }
 
-  const { stdout } = await runHelper(
-    params.swiftSourcePath,
-    params.cacheDir,
-    args,
-  );
+  const { stdout } = await runHelper(params.scriptPath, args);
   try {
     return JSON.parse(stdout) as ClipboardImageInspection;
   } catch {
@@ -148,12 +82,12 @@ export async function inspectClipboardImageWithHelper(params: {
 }
 
 /**
- * Saves the clipboard image using New Here's exact lossless PNG / white-background JPEG logic
- * and exclusive no-overwrite collision numbering.
+ * Saves the clipboard image using native macOS AppKit via built-in osascript (JXA):
+ * lossless PNG preservation, white-background JPEG compositing, and exclusive
+ * no-overwrite collision numbering with zero external toolchain dependencies.
  */
 export async function saveClipboardImageWithHelper(params: {
-  swiftSourcePath: string;
-  cacheDir: string;
+  scriptPath: string;
   directory: string;
   name: string;
   format: ImageFormat;
@@ -197,11 +131,7 @@ export async function saveClipboardImageWithHelper(params: {
     }
     args.push("save", params.format, fullPath);
 
-    const { stdout, exitCode } = await runHelper(
-      params.swiftSourcePath,
-      params.cacheDir,
-      args,
-    );
+    const { stdout, exitCode } = await runHelper(params.scriptPath, args);
     let parsed: {
       ok?: boolean;
       code?: string;

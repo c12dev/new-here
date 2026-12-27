@@ -9,12 +9,8 @@ import {
   saveClipboardImageWithHelper,
 } from "./clipboard-image-core";
 
-function getSwiftSourcePath(): string {
-  return path.join(environment.assetsPath, "clipboard-image.swift");
-}
-
-function getCacheDir(): string {
-  return path.join(environment.supportPath, "bin");
+function getHelperScriptPath(): string {
+  return path.join(environment.assetsPath, "clipboard-image.jxa.js");
 }
 
 function getPreviewsDir(): string {
@@ -41,8 +37,7 @@ export async function inspectClipboardImage(
     ? path.join(getPreviewsDir(), `clipboard-preview-${Date.now()}.png`)
     : undefined;
   return inspectClipboardImageWithHelper({
-    swiftSourcePath: getSwiftSourcePath(),
-    cacheDir: getCacheDir(),
+    scriptPath: getHelperScriptPath(),
     previewPath,
   });
 }
@@ -54,8 +49,7 @@ export async function saveClipboardImage(params: {
   allowNestedPaths?: boolean;
 }): Promise<ClipboardImageSaveResult> {
   return saveClipboardImageWithHelper({
-    swiftSourcePath: getSwiftSourcePath(),
-    cacheDir: getCacheDir(),
+    scriptPath: getHelperScriptPath(),
     ...params,
   });
 }
