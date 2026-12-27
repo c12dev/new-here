@@ -194,43 +194,49 @@ test("custom templates expand variables for text files and copy binaries verbati
   }
 });
 
-test("Swift clipboard helper inspects and saves PNG/JPEG losslessly on a private pasteboard", async () => {
+test("JXA clipboard helper inspects and saves PNG/JPEG losslessly on a private pasteboard", async () => {
   const tmpDir = makeTempDir("newhere-clip-");
-  const cacheDir = path.join(tmpDir, "bin");
   const outDir = path.join(tmpDir, "out");
   fs.mkdirSync(outDir, { recursive: true });
 
-  const swiftSourcePath = path.resolve("assets/clipboard-image.swift");
+  const scriptPath = path.resolve("assets/clipboard-image.jxa.js");
   const pasteboardName = `com.t2digital.newhere.raycast.test.${process.pid}.${Date.now()}`;
 
   try {
     // 1. Empty private pasteboard
     const emptyInspect = await inspectClipboardImageWithHelper({
-      swiftSourcePath,
-      cacheDir,
+      scriptPath,
       pasteboardName,
     });
     assert.equal(emptyInspect.available, false);
 
-    // 2. Populate private pasteboard with a real 2x2 transparent PNG via swift
+    // 2. Populate private pasteboard with a real 4x3 semi-transparent blue PNG via built-in osascript
     const pngPath = path.join(tmpDir, "seed.png");
-    execFileSync("/usr/bin/swift", [
+    execFileSync("/usr/bin/osascript", [
+      "-l",
+      "JavaScript",
       "-e",
       `
-import AppKit
-import Foundation
-let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 4, pixelsHigh: 3, bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
-let ctx = NSGraphicsContext(bitmapImageRep: rep)!
-NSGraphicsContext.saveGraphicsState()
-NSGraphicsContext.current = ctx
-NSColor(calibratedRed: 0, green: 0, blue: 1, alpha: 0.5).setFill()
-NSRect(x: 0, y: 0, width: 4, height: 3).fill()
-NSGraphicsContext.restoreGraphicsState()
-let png = rep.representation(using: .png, properties: [:])!
-try png.write(to: URL(fileURLWithPath: CommandLine.arguments[1]))
-let pb = NSPasteboard(name: NSPasteboard.Name(CommandLine.arguments[2]))
-pb.clearContents()
-pb.setData(png, forType: .png)
+ObjC.import("AppKit");
+ObjC.import("Foundation");
+function run(argv) {
+  var rep = $.NSBitmapImageRep.alloc.initWithBitmapDataPlanesPixelsWidePixelsHighBitsPerSampleSamplesPerPixelHasAlphaIsPlanarColorSpaceNameBytesPerRowBitsPerPixel(
+    null, 4, 3, 8, 4, true, false, $.NSCalibratedRGBColorSpace, 0, 0
+  );
+  rep.size = $.NSMakeSize(4, 3);
+  var ctx = $.NSGraphicsContext.graphicsContextWithBitmapImageRep(rep);
+  $.NSGraphicsContext.saveGraphicsState;
+  $.NSGraphicsContext.setCurrentContext(ctx);
+  $.NSColor.colorWithCalibratedRedGreenBlueAlpha(0, 0, 1, 0.5).setFill;
+  $.NSRectFill($.NSMakeRect(0, 0, 4, 3));
+  ctx.flushGraphics;
+  $.NSGraphicsContext.restoreGraphicsState;
+  var png = rep.representationUsingTypeProperties($.NSBitmapImageFileTypePNG, $({}));
+  png.writeToFileAtomically($(argv[0]), true);
+  var pb = $.NSPasteboard.pasteboardWithName($(argv[1]));
+  pb.clearContents;
+  pb.setDataForType(png, $.NSPasteboardTypePNG);
+}
 `,
       pngPath,
       pasteboardName,
@@ -239,8 +245,7 @@ pb.setData(png, forType: .png)
 
     const previewPath = path.join(tmpDir, "preview.png");
     const inspected = await inspectClipboardImageWithHelper({
-      swiftSourcePath,
-      cacheDir,
+      scriptPath,
       previewPath,
       pasteboardName,
     });
@@ -252,8 +257,7 @@ pb.setData(png, forType: .png)
 
     // 3. Save lossless PNG and verify exact bytes preserved
     const savedPng = await saveClipboardImageWithHelper({
-      swiftSourcePath,
-      cacheDir,
+      scriptPath,
       directory: outDir,
       name: "Shot",
       format: "png",
@@ -264,8 +268,7 @@ pb.setData(png, forType: .png)
 
     // 4. Collision numbering works for images too
     const savedPng2 = await saveClipboardImageWithHelper({
-      swiftSourcePath,
-      cacheDir,
+      scriptPath,
       directory: outDir,
       name: "Shot",
       format: "png",
@@ -273,10 +276,9 @@ pb.setData(png, forType: .png)
     });
     assert.equal(savedPng2.target.finalFilename, "Shot 2.png");
 
-    // 5. JPEG conversion composites onto white (valid JPEG SOI header FF D8 FF)
+    // 5. JPEG conversion composites onto white (valid JPEG SOI header + lightened blue pixel)
     const savedJpg = await saveClipboardImageWithHelper({
-      swiftSourcePath,
-      cacheDir,
+      scriptPath,
       directory: outDir,
       name: "Shot",
       format: "jpg",
@@ -287,10 +289,38 @@ pb.setData(png, forType: .png)
     assert.equal(jpgBytes[0], 0xff);
     assert.equal(jpgBytes[1], 0xd8);
     assert.equal(jpgBytes[2], 0xff);
+
+    const pixelJson = execFileSync(
+      "/usr/bin/osascript",
+      [
+        "-l",
+        "JavaScript",
+        "-e",
+        `
+ObjC.import("AppKit");
+ObjC.import("Foundation");
+function run(argv) {
+  var data = $.NSData.dataWithContentsOfFile($(argv[0]));
+  var rep = $.NSBitmapImageRep.imageRepWithData(data);
+  var c = rep.colorAtXY(1, 1).colorUsingColorSpace($.NSColorSpace.sRGBColorSpace);
+  var text = JSON.stringify({ w: Number(rep.pixelsWide), h: Number(rep.pixelsHigh), r: Number(c.redComponent), g: Number(c.greenComponent), b: Number(c.blueComponent) }) + "\\n";
+  $.NSFileHandle.fileHandleWithStandardOutput.writeData($(text).dataUsingEncoding($.NSUTF8StringEncoding));
+}
+`,
+        savedJpg.target.fullPath,
+      ],
+      { encoding: "utf8" },
+    ).trim();
+    const pixel = JSON.parse(pixelJson) as { w: number; h: number; r: number; g: number; b: number };
+    assert.equal(pixel.w, 4);
+    assert.equal(pixel.h, 3);
+    assert.ok(pixel.r > 0.35 && pixel.g > 0.35 && pixel.b > 0.85, `Expected white-composited blue, got ${pixelJson}`);
   } finally {
-    execFileSync("/usr/bin/swift", [
+    execFileSync("/usr/bin/osascript", [
+      "-l",
+      "JavaScript",
       "-e",
-      `import AppKit; NSPasteboard(name: NSPasteboard.Name(CommandLine.arguments[1])).releaseGlobally()`,
+      `ObjC.import("AppKit"); function run(argv) { $.NSPasteboard.pasteboardWithName($(argv[0])).releaseGlobally; }`,
       pasteboardName,
     ]);
     fs.rmSync(tmpDir, { recursive: true, force: true });
